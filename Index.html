@@ -1,0 +1,863 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIRECTPULSE | Web3 Protocol</title>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+ --bg:#070810;
+ --panel:#101321;
+ --panel2:#151a2b;
+ --cyan:#00eaff;
+ --purple:#9b70ff;
+ --white:#f6f8ff;
+ --muted:#929bb2;
+ --line:rgba(255,255,255,.09);
+ --green:#39dda1;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;background:var(--bg);color:var(--white);
+ font-family:Inter,sans-serif;
+}
+button{font:inherit;cursor:pointer}
+a{text-decoration:none;color:inherit}
+.container{width:min(1180px,92%);margin:auto}
+
+/* NAVIGATION */
+header{
+ position:sticky;top:0;z-index:20;
+ background:rgba(7,8,16,.96);
+ border-bottom:1px solid var(--line);
+}
+.nav{
+ min-height:76px;display:flex;align-items:center;
+ justify-content:space-between;gap:20px;
+}
+.logo{
+ font:700 25px "Space Grotesk";
+ letter-spacing:-1.4px;
+}
+.logo span{color:var(--cyan)}
+.links{display:flex;gap:27px;color:var(--muted);font-size:12px}
+.links a:hover{color:var(--cyan)}
+.btn{
+ border:1px solid transparent;border-radius:9px;
+ padding:13px 19px;font-weight:800;font-size:12px;
+ color:#050812;
+ background:var(--cyan);
+ transition:.2s;
+}
+.btn:hover{background:#8cf5ff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.secondary{
+ background:var(--panel2);border-color:var(--line);
+ color:white;
+}
+.btn.secondary:hover{border-color:var(--cyan)}
+.btn.purple{background:var(--purple);color:white}
+.btn.small{padding:10px 14px}
+
+/* HERO */
+.hero{
+ padding:90px 0 75px;
+ border-bottom:1px solid var(--line);
+ background:
+ radial-gradient(ellipse at 15% 10%,rgba(100,67,210,.15),transparent 42%),
+ radial-gradient(ellipse at 90% 30%,rgba(0,234,255,.09),transparent 38%);
+}
+.eyebrow{
+ color:var(--cyan);font-size:10px;
+ letter-spacing:3px;font-weight:800;
+}
+h1{
+ font:700 clamp(42px,7vw,76px)/1.08 "Space Grotesk";
+ letter-spacing:-3px;margin:23px 0;
+}
+.gradient{
+ color:var(--cyan);
+}
+.hero p{
+ color:var(--muted);font-size:14px;
+ line-height:1.9;max-width:620px;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero-bottom{
+ display:flex;gap:30px;flex-wrap:wrap;
+ margin-top:65px;padding-top:25px;
+ border-top:1px solid var(--line);
+}
+.hero-bottom strong{display:block;font:700 19px "Space Grotesk"}
+.hero-bottom small{color:var(--muted);font-size:10px}
+
+/* SECTIONS */
+section.content{padding:65px 0}
+.section-title{
+ display:flex;justify-content:space-between;
+ align-items:end;gap:15px;margin-bottom:25px;
+}
+h2{font:700 29px "Space Grotesk";margin:0 0 9px}
+.description{color:var(--muted);font-size:12px;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:13px;padding:23px;
+}
+.card-label{
+ color:var(--muted);font-size:10px;
+ letter-spacing:1.5px;font-weight:700;
+ text-transform:uppercase;
+}
+.value{
+ font:700 27px "Space Grotesk";
+ margin-top:15px;overflow-wrap:anywhere;
+}
+.small-muted{color:var(--muted);font-size:10px;margin-top:7px}
+
+/* WALLET */
+.wallet{
+ display:flex;align-items:center;
+ justify-content:space-between;gap:18px;flex-wrap:wrap;
+ border-left:3px solid var(--cyan);
+}
+.wallet-address{font-size:12px;color:var(--cyan);overflow-wrap:anywhere}
+.wallet-actions{display:flex;gap:9px;flex-wrap:wrap}
+.network{font-size:10px;color:var(--green);margin-top:9px}
+
+/* PACKAGES */
+.packages{grid-template-columns:repeat(3,1fr)}
+.package{
+ position:relative;overflow:hidden;
+ transition:border-color .2s;
+}
+.package:hover{border-color:rgba(0,234,255,.5)}
+.package-top{
+ display:flex;align-items:center;justify-content:space-between;
+}
+.package-number{font-size:10px;color:var(--cyan);letter-spacing:2px}
+.package h3{
+ font:700 19px "Space Grotesk";margin:20px 0 5px;
+}
+.price{
+ font:700 34px "Space Grotesk";
+ margin:17px 0 4px;
+}
+.price span{font-size:12px;color:var(--muted)}
+.package hr{border:0;border-top:1px solid var(--line);margin:19px 0}
+.allocation{display:grid;gap:12px}
+.allocation-row{
+ display:flex;justify-content:space-between;
+ font-size:11px;color:var(--muted);
+}
+.allocation-row strong{color:var(--white)}
+.package .btn{width:100%;margin-top:21px}
+.package-status{
+ min-height:16px;color:var(--muted);
+ font-size:10px;margin-top:12px;
+}
+.tag{
+ color:var(--cyan);border:1px solid rgba(0,234,255,.2);
+ border-radius:4px;padding:6px 8px;font-size:9px;
+}
+
+/* ALLOCATION */
+.split{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.split-card{border-top:2px solid var(--cyan)}
+.split-card:nth-child(2){border-top-color:var(--purple)}
+.split-card:nth-child(3){border-top-color:var(--green)}
+.split-percent{font:700 38px "Space Grotesk";margin:20px 0 7px}
+.bar{height:5px;background:#272c3c;margin-top:20px}
+.bar span{display:block;height:100%;background:var(--cyan)}
+.split-card:nth-child(2) .bar span{background:var(--purple)}
+.split-card:nth-child(3) .bar span{background:var(--green)}
+
+/* REFERRAL */
+.referral-input{
+ width:100%;padding:14px;background:#090d19;
+ border:1px solid var(--line);border-radius:8px;
+ color:white;font-size:11px;margin:13px 0;
+}
+.referral-input:focus{outline:1px solid var(--cyan)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:530px}
+th,td{
+ padding:15px 12px;text-align:left;
+ border-bottom:1px solid var(--line);font-size:11px;
+}
+th{color:var(--muted);font-weight:600}
+td a{color:var(--cyan)}
+.empty{text-align:center;color:var(--muted);padding:30px}
+
+/* STATUS */
+.notice{
+ background:rgba(0,234,255,.035);
+ border:1px solid rgba(0,234,255,.17);
+ padding:18px;border-radius:10px;
+ color:#b5c0d4;font-size:11px;line-height:1.9;
+}
+#toast{
+ position:fixed;bottom:22px;left:50%;
+ transform:translateX(-50%);
+ background:#171e31;border:1px solid var(--line);
+ color:white;padding:14px 20px;border-radius:9px;
+ font-size:11px;z-index:50;
+ display:none;width:max-content;max-width:90%;
+}
+footer{
+ border-top:1px solid var(--line);
+ padding:35px 0;text-align:center;
+ color:var(--muted);font-size:10px;line-height:2;
+}
+
+@media(max-width:800px){
+ .links{display:none}
+ .grid,.packages{grid-template-columns:repeat(2,1fr)}
+ .split{grid-template-columns:1fr}
+ .hero{padding:65px 0}
+}
+@media(max-width:520px){
+ .grid,.packages{grid-template-columns:1fr}
+ .hero-bottom{gap:20px}
+ h1{letter-spacing:-2px}
+ .section-title{align-items:start;flex-direction:column}
+ section.content{padding:45px 0}
+ .nav{min-height:67px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="container nav">
+  <a class="logo" href="#">DIRECT<span>PULSE</span></a>
+  <nav class="links">
+   <a href="#about">About</a>
+   <a href="#dashboard">Dashboard</a>
+   <a href="#packages">Packages</a>
+   <a href="#allocation">Allocation</a>
+   <a href="#history">History</a>
+  </nav>
+  <button class="btn small" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+ </div>
+</header>
+
+<main>
+
+<section class="hero" id="about">
+ <div class="container">
+  <div class="eyebrow">THE NEXT GENERATION OF DECENTRALIZED PARTICIPATION</div>
+  <h1>Powering the Future<br><span class="gradient">Through Smart Contracts.</span></h1>
+  <p>
+   A blockchain-powered package activation protocol.
+   Transparent on-chain transactions, wallet-based participation
+   and automated allocation through the DirectPulse smart contract.
+  </p>
+  <div class="hero-actions">
+   <button class="btn" onclick="goPackages()">Explore Packages ↗</button>
+   <button class="btn secondary" onclick="connectWallet()">Connect Wallet</button>
+  </div>
+  <div class="hero-bottom">
+   <div><strong>06</strong><small>AVAILABLE PACKAGES</small></div>
+   <div><strong>56 / 33 / 11</strong><small>ALLOCATION MODEL (%)</small></div>
+   <div><strong>BNB</strong><small>SMART CHAIN</small></div>
+  </div>
+ </div>
+</section>
+
+<div class="container">
+
+<section class="content" id="dashboard">
+ <div class="section-title">
+  <div>
+   <div class="eyebrow">YOUR ACCOUNT</div>
+   <h2>Personal Dashboard</h2>
+   <div class="description">Live information from the deployed smart contract.</div>
+  </div>
+  <button class="btn secondary small" onclick="refreshData()">Refresh ↻</button>
+ </div>
+
+ <div class="card wallet">
+  <div>
+   <div class="card-label">Connected Wallet</div>
+   <div class="wallet-address" id="walletAddress" style="margin-top:12px">Not connected</div>
+   <div class="network" id="networkStatus">● Awaiting wallet connection</div>
+  </div>
+  <div class="wallet-actions">
+   <button class="btn secondary small" onclick="connectWallet()">Connect</button>
+   <button class="btn secondary small" onclick="loadHistory()">History</button>
+  </div>
+ </div>
+
+ <div class="grid" style="margin-top:15px">
+  <div class="card">
+   <div class="card-label">USDT Balance</div>
+   <div class="value" id="balance">—</div>
+   <div class="small-muted">Wallet balance</div>
+  </div>
+  <div class="card">
+   <div class="card-label">Total Spent</div>
+   <div class="value" id="spent">—</div>
+   <div class="small-muted">USDT</div>
+  </div>
+  <div class="card">
+   <div class="card-label">Direct Earnings</div>
+   <div class="value" id="earned">—</div>
+   <div class="small-muted">USDT recorded by contract</div>
+  </div>
+  <div class="card">
+   <div class="card-label">Direct Count</div>
+   <div class="value" id="directCount">—</div>
+   <div class="small-muted">Registered direct referrals</div>
+  </div>
+  <div class="card">
+   <div class="card-label">Registration</div>
+   <div class="value" style="font-size:20px" id="registration">—</div>
+   <div class="small-muted">Contract status</div>
+  </div>
+  <div class="card">
+   <div class="card-label">Package Status</div>
+   <div class="value" style="font-size:20px" id="hasPackage">—</div>
+   <div class="small-muted">Has any package</div>
+  </div>
+ </div>
+
+ <div class="card" style="margin-top:15px">
+  <div class="card-label">Your Registered Sponsor</div>
+  <div class="wallet-address" id="sponsor" style="margin-top:13px">—</div>
+ </div>
+</section>
+
+<section class="content" id="packages">
+ <div class="section-title">
+  <div>
+   <div class="eyebrow">PACKAGE ECOSYSTEM</div>
+   <h2>Choose Your Package</h2>
+   <div class="description">Prices and purchase status are read from the deployed contract.</div>
+  </div>
+ </div>
+ <div class="grid packages" id="packageGrid"></div>
+</section>
+
+<section class="content" id="allocation">
+ <div class="section-title">
+  <div>
+   <div class="eyebrow">ON-CHAIN DISTRIBUTION</div>
+   <h2>Allocation Architecture</h2>
+   <div class="description">Allocation is executed by your smart contract.</div>
+  </div>
+ </div>
+ <div class="split">
+  <div class="card split-card">
+   <div class="card-label">Owner Wallet</div>
+   <div class="split-percent">56%</div>
+   <div class="description">Owner allocation</div>
+   <div class="bar"><span style="width:56%"></span></div>
+   <div class="wallet-address" id="ownerAddress" style="margin-top:18px">Loading address...</div>
+  </div>
+  <div class="card split-card">
+   <div class="card-label">Direct Sponsor</div>
+   <div class="split-percent">33%</div>
+   <div class="description">Eligible sponsor allocation</div>
+   <div class="bar"><span style="width:33%"></span></div>
+   <div class="description" style="margin-top:18px">
+    Sponsor is selected according to contract rules.
+   </div>
+  </div>
+  <div class="card split-card">
+   <div class="card-label">Community Pool</div>
+   <div class="split-percent">11%</div>
+   <div class="description">Community allocation</div>
+   <div class="bar"><span style="width:11%"></span></div>
+   <div class="wallet-address" id="communityAddress" style="margin-top:18px">Loading address...</div>
+  </div>
+ </div>
+</section>
+
+<section class="content">
+ <div class="section-title">
+  <div>
+   <div class="eyebrow">REFERRAL SYSTEM</div>
+   <h2>Your Referral Link</h2>
+   <div class="description">Share your wallet address through your referral URL.</div>
+  </div>
+ </div>
+ <div class="card">
+  <div class="card-label">Personal Referral URL</div>
+  <input class="referral-input" id="referralLink" readonly value="Connect wallet first">
+  <button class="btn" onclick="copyReferral()">Copy Referral Link</button>
+  <p class="description" style="margin-top:15px">
+   New users can use your wallet address as their sponsor during their first registration.
+  </p>
+ </div>
+</section>
+
+<section class="content" id="history">
+ <div class="section-title">
+  <div>
+   <div class="eyebrow">BLOCKCHAIN RECORDS</div>
+   <h2>Package History</h2>
+   <div class="description">Recent PackageActivated events for your wallet.</div>
+  </div>
+  <button class="btn secondary small" onclick="loadHistory()">Refresh</button>
+ </div>
+ <div class="card table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Package</th>
+     <th>Amount</th>
+     <th>Sponsor Receiver</th>
+     <th>Transaction</th>
+    </tr>
+   </thead>
+   <tbody id="historyBody">
+    <tr><td colspan="4" class="empty">Connect your wallet to view history.</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section class="content">
+ <div class="notice">
+  <strong>IMPORTANT TRANSACTION NOTICE</strong><br>
+  Package activation requires USDT approval and a separate wallet confirmation.
+  Once approved, the smart contract processes the package purchase and distributes
+  the USDT according to its programmed allocation rules.
+  Always verify the network, contract and transaction before confirming.
+  Blockchain transactions are generally irreversible.
+ </div>
+</section>
+
+</div>
+</main>
+
+<footer>
+ <div class="container">
+  <div class="logo">DIRECT<span>PULSE</span></div>
+  DECENTRALIZED SMART CONTRACT PROTOCOL<br>
+  BNB SMART CHAIN • ON-CHAIN EXECUTION
+ </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* DEPLOYED CONTRACT SETTINGS */
+
+const CONTRACT_ADDRESS =
+ "0x2561a694c7c2ab5d803451097c79fa2f438dad68";
+
+const USDT_ADDRESS =
+ "0x55d398326f99059fF775485246999027B3197955";
+
+const EXPECTED_OWNER =
+ "0xb08fDAb4Ad64836A183385ede57618197bc66aEf";
+
+const EXPECTED_COMMUNITY =
+ "0x53420113f6E3DdA1dca7B0a8dF101f1e8bD8C164";
+
+const CHAIN_ID = 56;
+const EXPLORER = "https://bscscan.com";
+
+const NAMES = [
+ "Pulse Entry",
+ "Pulse Basic",
+ "Pulse Growth",
+ "Pulse Pro",
+ "Pulse Elite",
+ "Pulse Supreme"
+];
+
+const CONTRACT_ABI = [
+ "function ownerWallet() view returns(address)",
+ "function communityPoolWallet() view returns(address)",
+ "function packagePrices(uint256) view returns(uint256)",
+ "function users(address) view returns(bool,bool,address,uint256,uint256,uint256)",
+ "function packagePurchased(address,uint256) view returns(bool)",
+ "function getUserPackageStatus(address) view returns(bool[6])",
+ "function getPackagePrice(uint256) view returns(uint256)",
+ "function activatePackage(uint256,address)",
+ "event UserRegistered(address indexed user,address indexed sponsor)",
+ "event PackageActivated(address indexed user,uint256 indexed packageId,uint256 amount,address indexed sponsorReceiver,uint256 sponsorShare,uint256 ownerShare,uint256 communityShare)"
+];
+
+const TOKEN_ABI = [
+ "function balanceOf(address) view returns(uint256)",
+ "function allowance(address,address) view returns(uint256)",
+ "function approve(address,uint256) returns(bool)",
+ "function decimals() view returns(uint8)",
+ "function symbol() view returns(string)"
+];
+
+let provider,signer,contract,token;
+let account=null;
+let decimals=18;
+let busy=false;
+let walletVerified=false;
+
+const $ = id => document.getElementById(id);
+
+function toast(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.style.display="none",5000);
+}
+
+function short(address){
+ return address && address!==ethers.ZeroAddress
+  ? address.slice(0,8)+"..."+address.slice(-6)
+  : "Not registered";
+}
+
+function amount(value){
+ return Number(ethers.formatUnits(value,decimals))
+  .toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:4});
+}
+
+function errorMessage(e){
+ const m=e?.reason||e?.shortMessage||e?.message||"Transaction failed";
+ if(m.includes("Package already purchased once"))return "This package was already purchased.";
+ if(m.includes("Insufficient USDT balance"))return "Insufficient USDT balance.";
+ if(m.includes("Approve USDT first"))return "Please approve USDT first.";
+ if(m.includes("Invalid Package ID"))return "Invalid package.";
+ if(e?.code===4001||e?.code==="ACTION_REJECTED")return "Transaction rejected.";
+ return String(m).slice(0,200);
+}
+
+function referralSponsor(){
+ const ref=new URLSearchParams(location.search).get("ref");
+ if(ref && ethers.isAddress(ref))return ethers.getAddress(ref);
+ return ethers.ZeroAddress;
+}
+
+function goPackages(){
+ $("packages").scrollIntoView({behavior:"smooth"});
+}
+
+function makePackages(){
+ const grid=$("packageGrid");
+ grid.innerHTML="";
+
+ NAMES.forEach((name,i)=>{
+  const card=document.createElement("div");
+  card.className="card package";
+  card.innerHTML=`
+   <div class="package-top">
+    <span class="package-number">PACKAGE 0${i+1}</span>
+    <span class="tag">DIRECTPULSE</span>
+   </div>
+   <h3>${name}</h3>
+   <div class="price" id="price-${i}">Loading...</div>
+   <div class="description">USDT • Contract price</div>
+   <hr>
+   <div class="allocation">
+    <div class="allocation-row"><span>Owner Allocation</span><strong>56%</strong></div>
+    <div class="allocation-row"><span>Sponsor Allocation</span><strong>33%</strong></div>
+    <div class="allocation-row"><span>Community Pool</span><strong>11%</strong></div>
+   </div>
+   <div class="package-status" id="status-${i}">Connect wallet to check.</div>
+   <button class="btn" id="buy-${i}" disabled>Connect Wallet First</button>
+  `;
+  grid.appendChild(card);
+  $("buy-"+i).addEventListener("click",()=>buyPackage(i));
+ });
+}
+
+async function setup(){
+ if(!window.ethereum)throw new Error("Open in a compatible wallet browser.");
+
+ provider=new ethers.BrowserProvider(window.ethereum);
+ const network=await provider.getNetwork();
+
+ if(Number(network.chainId)!==CHAIN_ID){
+  try{
+   await window.ethereum.request({
+    method:"wallet_switchEthereumChain",
+    params:[{chainId:"0x38"}]
+   });
+  }catch(e){
+   if(e.code===4902){
+    await window.ethereum.request({
+     method:"wallet_addEthereumChain",
+     params:[{
+      chainId:"0x38",
+      chainName:"BNB Smart Chain",
+      nativeCurrency:{name:"BNB",symbol:"BNB",decimals:18},
+      rpcUrls:["https://bsc-dataseed.binance.org/"],
+      blockExplorerUrls:[EXPLORER]
+     }]
+    });
+   }else throw e;
+  }
+  provider=new ethers.BrowserProvider(window.ethereum);
+ }
+}
+
+async function verifyConfiguration(){
+ const code=await provider.getCode(CONTRACT_ADDRESS);
+ if(code==="0x")throw new Error("No contract bytecode at configured address.");
+
+ contract=new ethers.Contract(CONTRACT_ADDRESS,CONTRACT_ABI,provider);
+ token=new ethers.Contract(USDT_ADDRESS,TOKEN_ABI,provider);
+
+ const [owner,community,tokenDecimals,tokenSymbol]=await Promise.all([
+  contract.ownerWallet(),
+  contract.communityPoolWallet(),
+  token.decimals(),
+  token.symbol()
+ ]);
+
+ if(Number(tokenDecimals)!==18)throw new Error("USDT decimals mismatch.");
+ if(!String(tokenSymbol).toUpperCase().includes("USDT"))
+  throw new Error("Token symbol verification failed.");
+
+ const ownerMatch=owner.toLowerCase()===EXPECTED_OWNER.toLowerCase();
+ const communityMatch=community.toLowerCase()===EXPECTED_COMMUNITY.toLowerCase();
+
+ $("ownerAddress").textContent=owner;
+ $("communityAddress").textContent=community;
+
+ if(!ownerMatch||!communityMatch){
+  walletVerified=false;
+  throw new Error("On-chain Owner or Community address does not match configured address. Purchases disabled.");
+ }
+
+ decimals=Number(tokenDecimals);
+ walletVerified=true;
+}
+
+async function connectWallet(){
+ try{
+  if(!window.ethereum)throw new Error("Open this website in MetaMask or Trust Wallet.");
+
+  await window.ethereum.request({method:"eth_requestAccounts"});
+  await setup();
+
+  signer=await provider.getSigner();
+  account=await signer.getAddress();
+
+  await verifyConfiguration();
+
+  contract=contract.connect(signer);
+  token=token.connect(signer);
+
+  $("connectBtn").textContent=short(account);
+  $("walletAddress").textContent=account;
+  $("networkStatus").textContent="● BNB Smart Chain • Contract verified";
+  $("networkStatus").style.color="#39dda1";
+
+  const link=new URL(location.href);
+  link.searchParams.set("ref",account);
+  $("referralLink").value=link.toString();
+
+  toast("Wallet and contract configuration verified.");
+
+  await refreshData();
+  await loadHistory();
+
+ }catch(e){
+  walletVerified=false;
+  toast(errorMessage(e));
+ }
+}
+
+async function refreshData(){
+ if(!account||!walletVerified)return;
+
+ try{
+  const [balance,user,statuses]=await Promise.all([
+   token.balanceOf(account),
+   contract.users(account),
+   contract.getUserPackageStatus(account)
+  ]);
+
+  $("balance").textContent=amount(balance);
+  $("spent").textContent=amount(user[3]);
+  $("directCount").textContent=user[4].toString();
+  $("earned").textContent=amount(user[5]);
+  $("registration").textContent=user[0]?"Registered":"Not Registered";
+  $("hasPackage").textContent=user[1]?"Yes":"No";
+  $("sponsor").textContent=short(user[2]);
+
+  for(let i=0;i<6;i++){
+   const purchased=statuses[i];
+   $("status-"+i).textContent=purchased
+    ?"✓ Already purchased"
+    :"Available for activation";
+
+   $("buy-"+i).disabled=purchased;
+   $("buy-"+i).textContent=purchased
+    ?"Already Purchased"
+    :"Activate Package";
+  }
+
+  for(let i=0;i<6;i++){
+   const p=await contract.getPackagePrice(i);
+   $("price-"+i).textContent=amount(p)+" USDT";
+  }
+
+ }catch(e){
+  toast("Unable to read contract: "+errorMessage(e));
+ }
+}
+
+async function buyPackage(id){
+ if(busy)return;
+ if(!account||!walletVerified){
+  toast("Connect and verify wallet first.");
+  return;
+ }
+
+ busy=true;
+ const button=$("buy-"+id);
+
+ try{
+  button.disabled=true;
+  button.textContent="Checking...";
+
+  await setup();
+  const network=await provider.getNetwork();
+  if(Number(network.chainId)!==CHAIN_ID)
+   throw new Error("Wrong blockchain network.");
+
+  await verifyConfiguration();
+
+  contract=contract.connect(signer);
+  token=token.connect(signer);
+
+  const price=await contract.getPackagePrice(id);
+  const purchased=await contract.packagePurchased(account,id);
+  if(purchased)throw new Error("Package already purchased once");
+
+  const balance=await token.balanceOf(account);
+  if(balance<price)throw new Error("Insufficient USDT balance");
+
+  const ref=referralSponsor();
+
+  if(ref!==ethers.ZeroAddress && ref.toLowerCase()===account.toLowerCase())
+   throw new Error("Self-referral is not allowed.");
+
+  const allowance=await token.allowance(account,CONTRACT_ADDRESS);
+
+  if(allowance<price){
+   button.textContent="Approve USDT";
+   toast("Confirm exact USDT approval in your wallet.");
+
+   const approval=await token.approve(CONTRACT_ADDRESS,price);
+   await approval.wait();
+
+   toast("USDT approval confirmed.");
+  }
+
+  button.textContent="Confirm Purchase";
+  toast("Confirm package activation in your wallet.");
+
+  const tx=await contract.activatePackage(id,ref);
+  button.textContent="Processing...";
+
+  const receipt=await tx.wait();
+  if(receipt.status!==1)throw new Error("Transaction failed.");
+
+  toast("Package activated successfully.");
+  window.open(EXPLORER+"/tx/"+tx.hash,"_blank");
+
+  await refreshData();
+  await loadHistory();
+
+ }catch(e){
+  toast(errorMessage(e));
+  await refreshData();
+ }finally{
+  busy=false;
+  if(!account||!walletVerified){
+   button.disabled=true;
+  }
+ }
+}
+
+async function loadHistory(){
+ if(!account||!contract)return;
+
+ try{
+  const latest=await provider.getBlockNumber();
+  const from=Math.max(0,latest-10000);
+  const events=await contract.queryFilter(
+   contract.filters.PackageActivated(account),from,latest
+  );
+
+  const body=$("historyBody");
+  body.innerHTML="";
+
+  if(!events.length){
+   body.innerHTML='<tr><td colspan="4" class="empty">No events found in the scanned block range.</td></tr>';
+   return;
+  }
+
+  events.slice(-30).reverse().forEach(event=>{
+   const a=event.args;
+   const row=document.createElement("tr");
+
+   const data=[
+    NAMES[Number(a.packageId)]||"Package",
+    amount(a.amount)+" USDT",
+    short(a.sponsorReceiver)
+   ];
+
+   data.forEach(value=>{
+    const cell=document.createElement("td");
+    cell.textContent=value;
+    row.appendChild(cell);
+   });
+
+   const cell=document.createElement("td");
+   const link=document.createElement("a");
+   link.href=EXPLORER+"/tx/"+event.transactionHash;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="View ↗";
+   cell.appendChild(link);
+   row.appendChild(cell);
+   body.appendChild(row);
+  });
+
+ }catch(e){
+  toast("History unavailable. Try again later.");
+ }
+}
+
+async function copyReferral(){
+ const value=$("referralLink").value;
+ if(!account){toast("Connect wallet first.");return;}
+ try{
+  await navigator.clipboard.writeText(value);
+  toast("Referral link copied.");
+ }catch(e){
+  $("referralLink").select();
+  toast("Select and copy your referral link.");
+ }
+}
+
+if(window.ethereum){
+ window.ethereum.on("accountsChanged",()=>location.reload());
+ window.ethereum.on("chainChanged",()=>location.reload());
+}
+
+makePackages();
+</script>
+</body>
+</html>
